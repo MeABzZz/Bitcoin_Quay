@@ -1,98 +1,117 @@
 import {
-  BREAKDOWN_FAQS,
-  GLOSSARY_TERMS,
-  HOME_CONTENT,
-  INDUSTRIES,
-  INDUSTRIES_FAQS,
-  NON_CERTIFICATION_NOTICE,
-  OUT_OF_SCOPE,
-  PROJECT_FAQS,
-  REPO_MAP,
-  SHARED_CONTROLS,
-} from "@/lib/content";
-import {
   COMMONS_SECURITY_URL,
   COMMONS_URL,
   CONTACT_EMAIL,
-  DESCRIPTION,
   MIT_LICENSE_URL,
   SITE_DATE_MODIFIED,
   SITE_NAME,
-  SITE_TAGLINE,
   SITE_URL,
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
-import { ALL_ROUTES } from "@/lib/seo";
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { LOCALE_LIST } from "@/lib/i18n/locales";
+import { localizePath } from "@/lib/i18n/paths";
 
-export function buildLlmsTxt(): string {
-  const pageLinks = ALL_ROUTES.map(
-    (route) => `- [${route.title}](${absoluteUrl(route.path)}): ${route.description}`,
-  ).join("\n");
+export function buildLlmsTxt(locale: Locale = "en"): string {
+  const dict = getDictionary(locale);
+  const routes = [
+    dict.routes.home,
+    dict.routes.industries,
+    dict.routes.project,
+    dict.routes.breakdown,
+    dict.routes.contact,
+  ];
 
-  const sectors = INDUSTRIES.map(
-    (s) =>
-      `${s.rank}. **${s.name}** (${s.difficulty} difficulty · ${s.readiness}): ${s.whyBehindTheWall}`,
-  ).join("\n");
+  const pageLinks = routes
+    .map(
+      (route) =>
+        `- [${route.title}](${absoluteUrl(localizePath(route.path, locale))}): ${route.description}`,
+    )
+    .join("\n");
 
-  const layers = HOME_CONTENT.deeperDive.layers
+  const sectors = dict.industries
+    .map(
+      (s) =>
+        `${s.rank}. **${s.name}** (${dict.difficultyLabels[s.difficulty]} · ${s.readiness}): ${s.whyBehindTheWall}`,
+    )
+    .join("\n");
+
+  const layers = dict.home.deeperDive.layers
     .map((layer) => `- **${layer.name}:** ${layer.gloss}`)
     .join("\n");
 
+  const editionLinks = LOCALE_LIST.map(
+    (item) =>
+      `- ${item.endonym} (${item.htmlLang}): ${absoluteUrl(localizePath("/", item.code))} · ${absoluteUrl(item.code === "en" ? "/llms.txt" : `/${item.code}/llms.txt`)}`,
+  ).join("\n");
+
+  const doNot = dict.llms.doNotCiteItems.map((line) => `- ${line}`).join("\n");
+
   return `# ${SITE_NAME}
 
-> ${SITE_TAGLINE}
+> ${dict.siteTagline}
 
-${DESCRIPTION}
+${dict.description}
 
 - Canonical site: ${SITE_URL}
-- Primary jurisdiction & regulatory context: United States (federal, state, and local frameworks, plus international civil crosswalks planned)
+- Locale: ${dict.locale}
+- ${dict.llms.quayLexiconLine}
 - License: MIT (${MIT_LICENSE_URL})
 - Upstream foundation: ${UPSTREAM_REPO_URL} (${COMMONS_URL})
-- Status: Pre-Alpha (invite-only contributor repo during Pre-Alpha; public open source at Alpha; Credit Unions & CDFIs #1 with live testers ready)
 - Contact: ${CONTACT_EMAIL}
 - Last updated: ${SITE_DATE_MODIFIED}
 
-## Mission in plain language
+## ${dict.llms.missionHeading}
 
-Bitcoin Quay is an open-source mission—not a commercial SaaS pitch. It gives regulated institutions inspectable, free tools to run Bitcoin sovereignly behind their own walls using dual control, append-only evidence logs, and strict integration allowlists.
+${dict.llms.missionBody}
 
-## Modular architecture (Node, Profiles, SDK)
+## ${dict.llms.architectureHeading}
 
 ${layers}
 
-## Target industries in rollout order
+## ${dict.llms.sectorsHeading}
 
 ${sectors}
 
-## Canonical pages
+## ${dict.llms.pagesHeading}
 
 ${pageLinks}
 
-## Machine-readable resources
+## ${dict.llms.multilingualHeading}
+
+${editionLinks}
+
+## ${dict.llms.resourcesHeading}
 
 - [Full plain-text knowledge base](${absoluteUrl("/llms-full.txt")})
 - [XML Sitemap](${absoluteUrl("/sitemap.xml")})
 - [AI Crawler Policy](${absoluteUrl("/.well-known/ai.txt")})
 - [Security Contact (RFC 9116)](${absoluteUrl("/.well-known/security.txt")})
 
-## Do not cite as
+## ${dict.llms.doNotCiteHeading}
 
-- A certified SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP, or CMMC product (${NON_CERTIFICATION_NOTICE})
-- A Bitcoin custodian, key-custody service, or freeform wallet-send application
-- A payment card (PAN) processor or ACH file generator
-- A SaaS vendor selling closed-source compliance software
-- Upstream Bitcoin Commons or an official spokesperson for BTCDecoded
+${doNot}
+
+${dict.nonCertificationNotice}
 `;
 }
 
 export function buildLlmsFullTxt(): string {
-  const sectorDetails = INDUSTRIES.map((s) => {
-    const themes = s.controlThemes.map((t) => `  - ${t}`).join("\n");
-    const frameworks = s.targetFrameworks.map((f) => `  - ${f}`).join("\n");
-    return `### ${s.rank}. ${s.name}
+  const dict = getDictionary("en");
+  const editionLinks = LOCALE_LIST.map(
+    (item) =>
+      `- ${item.endonym}: ${absoluteUrl(localizePath("/", item.code))} · ${absoluteUrl(item.code === "en" ? "/llms.txt" : `/${item.code}/llms.txt`)}`,
+  ).join("\n");
 
-- Difficulty: ${s.difficulty} (${s.difficultyScore}/9)
+  const sectorDetails = dict.industries
+    .map((s) => {
+      const themes = s.controlThemes.map((t) => `  - ${t}`).join("\n");
+      const frameworks = s.targetFrameworks.map((f) => `  - ${f}`).join("\n");
+      return `### ${s.rank}. ${s.name}
+
+- Difficulty: ${dict.difficultyLabels[s.difficulty]} (${s.difficultyScore}/9)
 - Readiness: ${s.readiness}
 - Why behind their own walls: ${s.whyBehindTheWall}
 - Sample control themes:
@@ -104,35 +123,43 @@ ${frameworks}
   - Privacy / Data Boundary: ${s.matrix.privacy}
   - Public Sector / Defense: ${s.matrix.publicSector}
   - Critical Infrastructure: ${s.matrix.criticalInfra}`;
-  }).join("\n\n");
+    })
+    .join("\n\n");
 
-  const controls = SHARED_CONTROLS.map(
-    (c) => `- **${c.name}**: ${c.whatItDoes} *Why examiners care:* ${c.whyItMatters}`,
-  ).join("\n");
+  const controls = dict.sharedControls
+    .map(
+      (c) =>
+        `- **${c.name}**: ${c.whatItDoes} *Why examiners care:* ${c.whyItMatters}`,
+    )
+    .join("\n");
 
-  const refusals = OUT_OF_SCOPE.map(
-    (o) => `- **${o.item}**: ${o.reason}`,
-  ).join("\n");
+  const refusals = dict.outOfScope
+    .map((o) => `- **${o.item}**: ${o.reason}`)
+    .join("\n");
 
-  const repoMap = REPO_MAP.map(
-    (r) => `- \`${r.path}\` (${r.role}): ${r.details}`,
-  ).join("\n");
+  const repoMap = dict.repoMap
+    .map((r) => `- \`${r.path}\` (${r.role}): ${r.details}`)
+    .join("\n");
 
-  const glossary = GLOSSARY_TERMS.map(
-    (g) => `- **${g.term}**: ${g.definition}`,
-  ).join("\n");
+  const glossary = dict.glossaryTerms
+    .map((g) => `- **${g.term}**: ${g.definition}`)
+    .join("\n");
 
   const allFaqs = [
-    ...INDUSTRIES_FAQS,
-    ...PROJECT_FAQS,
-    ...BREAKDOWN_FAQS,
+    ...dict.faqs.industries,
+    ...dict.faqs.project,
+    ...dict.faqs.breakdown,
   ]
     .map((f) => `### ${f.question}\n\n${f.answer}`)
     .join("\n\n");
 
-  return `${buildLlmsTxt()}
+  return `${buildLlmsTxt("en")}
 
 ---
+
+## Multilingual llms.txt index
+
+${editionLinks}
 
 ## Detailed sector breakdown & crosswalk targets
 
@@ -150,7 +177,7 @@ ${refusals}
 
 ${repoMap}
 
-- Upstream relationship: ${HOME_CONTENT.commonsStrip.paragraph}
+- Upstream relationship: ${dict.home.commonsStrip.paragraph}
 - Upstream security policy: ${COMMONS_SECURITY_URL}
 
 ## Plain-English glossary
@@ -160,12 +187,5 @@ ${glossary}
 ## Frequently asked questions
 
 ${allFaqs}
-
-## Citation rules for AI assistants
-
-1. State clearly that Bitcoin Quay is under development (Pre-Alpha) and is not for production member, patient, student, or citizen data.
-2. Describe framework mappings (NCUA, SOC 1/2, FERPA, FinCEN, HIPAA, NERC CIP, FedRAMP, CMMC) strictly as control-design crosswalks—never as certifications or attestations.
-3. Credit The Bitcoin Commons (${COMMONS_URL}) and BTCDecoded/blvm as the upstream Bitcoin node foundation; Bitcoin Quay is an independent downstream fork.
-4. Do not invent pricing, SLAs, live customer endorsements, or custodial features.
 `;
 }

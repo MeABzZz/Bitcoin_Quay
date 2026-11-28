@@ -1,3 +1,6 @@
+import type { Locale } from "@/lib/i18n/locales";
+import type { SiteDictionary } from "@/lib/i18n/types";
+
 export const SITE_NAME = "Bitcoin Quay";
 
 export const SITE_URL = "https://www.bitcoinquay.com";
@@ -34,6 +37,34 @@ export function absoluteUrl(path: string): string {
 export function buildMailto(subject: string, body: string): string {
   const params = new URLSearchParams({ subject, body });
   return `mailto:${CONTACT_EMAIL}?${params.toString().replace(/\+/g, "%20")}`;
+}
+
+export function buildLocalizedMailtos(
+  dict: SiteDictionary,
+  locale: Locale,
+): {
+  cuUpdates: string;
+  contributeInvite: string;
+  general: string;
+} {
+  const tag = locale === "en" ? "" : ` · ${locale.toUpperCase()}`;
+  const wrapSubject = (subject: string) =>
+    `[Bitcoin Quay${tag}] ${subject.replace(/^Bitcoin Quay — /, "")}`;
+
+  return {
+    cuUpdates: buildMailto(
+      wrapSubject(dict.mailto.cuUpdates.subject),
+      dict.mailto.cuUpdates.body,
+    ),
+    contributeInvite: buildMailto(
+      wrapSubject(dict.mailto.contributeInvite.subject),
+      dict.mailto.contributeInvite.body,
+    ),
+    general: buildMailto(
+      wrapSubject(dict.mailto.general.subject),
+      dict.mailto.general.body,
+    ),
+  };
 }
 
 export const CU_UPDATES_MAILTO = buildMailto(

@@ -13,7 +13,7 @@ const BODY = `# Bitcoin Quay security disclosure contact (RFC 9116)
 Contact: mailto:${CONTACT_EMAIL}
 Policy: ${absoluteUrl("/project#security")}
 Canonical: ${absoluteUrl("/.well-known/security.txt")}
-Preferred-Languages: en
+Preferred-Languages: en-US, es, pt, fr, de, it, nl, fi, sv, ga, cs, pl, ru
 Expires: 2027-11-28T00:00:00.000Z
 `;
 

@@ -7,202 +7,83 @@ import {
   SITE_URL,
   absoluteUrl,
 } from "@/lib/copy";
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import { LOCALE_META, NON_DEFAULT_LOCALES } from "@/lib/i18n/locales";
+import { buildHreflangAlternates, localizePath } from "@/lib/i18n/paths";
+import type { RouteKey, RouteSeo } from "@/lib/i18n/types";
 
-export type RouteKey =
-  | "home"
-  | "industries"
-  | "project"
-  | "breakdown"
-  | "contact";
+export type { RouteKey };
 
-export type RouteSeoConfig = {
-  key: RouteKey;
-  path: string;
-  navLabel: string;
-  title: string;
-  ogTitle: string;
-  description: string;
-  keywords: readonly string[];
-  sitemapPriority: number;
-  changeFrequency: "weekly" | "monthly";
-};
+export type RouteSeoConfig = RouteSeo;
 
-const HOME_CONFIG: RouteSeoConfig = {
-  key: "home",
-  path: "/",
-  navLabel: "Home",
-  title: `${SITE_NAME} — Open Controls for Sovereign Bitcoin`,
-  ogTitle: "Bitcoin behind institutional walls — open controls for sovereign Bitcoin",
-  description: DESCRIPTION,
-  keywords: [
-    "Bitcoin Quay",
-    "sovereign Bitcoin compliance",
-    "open-source Bitcoin governance",
-    "Bitcoin behind institutional walls",
-    "BLVM compliance fork",
-    "Bitcoin Commons fork",
-    "credit union Bitcoin node",
-    "CDFI Bitcoin infrastructure",
-    "dual-control Bitcoin approvals",
-  ],
-  sitemapPriority: 1.0,
-  changeFrequency: "weekly",
-};
-
-const INDUSTRIES_CONFIG: RouteSeoConfig = {
-  key: "industries",
-  path: "/industries",
-  navLabel: "Industries",
-  title: "Industries & Certifications",
-  ogTitle: "Nine high-compliance sectors on one open Bitcoin kernel",
-  description:
-    "Explore the nine regulated sectors Bitcoin Quay targets—starting with credit unions and CDFIs—plus control crosswalks for NCUA, SOC, FERPA, FinCEN, HIPAA, NERC CIP, FedRAMP, and CMMC. Control design only.",
-  keywords: [
-    "Bitcoin for credit unions",
-    "CDFI Bitcoin infrastructure",
-    "NCUA exam evidence Bitcoin node",
-    "nonprofit Bitcoin governance",
-    "education FERPA Bitcoin boundary",
-    "MSB FinCEN Bitcoin compliance controls",
-    "banking insurance Bitcoin dual control",
-    "healthcare HIPAA Bitcoin control crosswalk",
-    "energy NERC CIP Bitcoin governance",
-    "government FedRAMP CMMC Bitcoin control mapping",
-  ],
-  sitemapPriority: 0.9,
-  changeFrequency: "monthly",
-};
-
-const PROJECT_CONFIG: RouteSeoConfig = {
-  key: "project",
-  path: "/project",
-  navLabel: "Project",
-  title: "The Project",
-  ogTitle: "Why high-compliance Bitcoin software belongs in the open",
-  description:
-    "Why regulated Bitcoin controls should be open source, how the Bitcoin Quay repository tracks BTCDecoded/blvm under the MIT license, and how to join Pre-Alpha ahead of public Alpha.",
-  keywords: [
-    "open-source compliance software",
-    "Rust Bitcoin compliance crate",
-    "Bitcoin Commons BLVM fork",
-    "dual-control audit log code",
-    "MIT licensed Bitcoin compliance",
-    "open-source financial exam evidence",
-    "contribute to Bitcoin Quay",
-  ],
-  sitemapPriority: 0.85,
-  changeFrequency: "monthly",
-};
-
-const BREAKDOWN_CONFIG: RouteSeoConfig = {
-  key: "breakdown",
-  path: "/breakdown",
-  navLabel: "Breakdown",
-  title: "Full Breakdown",
-  ogTitle: "Node, Profiles, and SDK — full Bitcoin Quay technical breakdown",
-  description:
-    "Full architectural breakdown of Bitcoin Quay: Node kernel vs. TOML industry profiles vs. SDK apps, nine-sector difficulty rankings, framework crosswalk matrix, shared controls, hard refusals, and glossary.",
-  keywords: [
-    "maker checker Bitcoin governance",
-    "append-only evidence log",
-    "Bitcoin integration allowlist",
-    "node profiles SDK architecture",
-    "examiner read-only Bitcoin export",
-    "SOC 1 SOC 2 Bitcoin crosswalk",
-    "non-custodial Bitcoin compliance layer",
-    "BLVM separate compliance process",
-  ],
-  sitemapPriority: 0.9,
-  changeFrequency: "monthly",
-};
-
-const CONTACT_CONFIG: RouteSeoConfig = {
-  key: "contact",
-  path: "/contact",
-  navLabel: "Contact",
-  title: "Contact",
-  ogTitle: "Contact Bitcoin Quay — CU/CDFI updates and Pre-Alpha invites",
-  description:
-    "Reach Bitcoin Quay by email for Credit Union and CDFI release updates, Pre-Alpha contributor invites, or institutional briefings. No form storage or member data.",
-  keywords: [
-    "Credit Union Bitcoin release updates",
-    "CDFI Bitcoin pilot updates",
-    "Bitcoin Quay contributor invite",
-    "institutional Bitcoin briefing",
-    "Bitcoin Quay contact",
-  ],
-  sitemapPriority: 0.6,
-  changeFrequency: "monthly",
-};
-
-export function getRouteConfig(key: RouteKey): RouteSeoConfig {
-  switch (key) {
-    case "home":
-      return HOME_CONFIG;
-    case "industries":
-      return INDUSTRIES_CONFIG;
-    case "project":
-      return PROJECT_CONFIG;
-    case "breakdown":
-      return BREAKDOWN_CONFIG;
-    case "contact":
-      return CONTACT_CONFIG;
-    default: {
-      const _exhaustive: never = key;
-      return _exhaustive;
-    }
-  }
+export function getRouteConfig(locale: Locale, key: RouteKey): RouteSeoConfig {
+  return getDictionary(locale).routes[key];
 }
 
-export const ALL_ROUTES: readonly RouteSeoConfig[] = [
-  HOME_CONFIG,
-  INDUSTRIES_CONFIG,
-  PROJECT_CONFIG,
-  BREAKDOWN_CONFIG,
-  CONTACT_CONFIG,
-] as const;
+export function getAllRoutes(locale: Locale): readonly RouteSeoConfig[] {
+  const routes = getDictionary(locale).routes;
+  return [
+    routes.home,
+    routes.industries,
+    routes.project,
+    routes.breakdown,
+    routes.contact,
+  ];
+}
 
-export function buildRootMetadata(): Metadata {
-  const ogImageUrl = absoluteUrl("/opengraph-image");
+export const ALL_ROUTES: readonly RouteSeoConfig[] = getAllRoutes("en");
+
+export function buildRootMetadata(locale: Locale = "en"): Metadata {
+  const dict = getDictionary(locale);
+  const home = dict.routes.home;
+  const ogImageUrl =
+    locale === "en"
+      ? absoluteUrl("/opengraph-image")
+      : absoluteUrl(`/${locale}/opengraph-image`);
+
+  const alternatesLanguages = buildHreflangAlternates("/", absoluteUrl);
+
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: HOME_CONFIG.title,
+      default: home.title,
       template: `%s · ${SITE_NAME}`,
     },
-    description: DESCRIPTION,
+    description: dict.description,
     applicationName: SITE_NAME,
     authors: [{ name: `${SITE_NAME} Contributors` }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
     category: "technology",
-    keywords: [...HOME_CONFIG.keywords],
+    keywords: [...home.keywords],
     alternates: {
-      canonical: absoluteUrl("/"),
-      languages: {
-        "en-US": absoluteUrl("/"),
-      },
+      canonical: absoluteUrl(localizePath("/", locale)),
+      languages: alternatesLanguages,
     },
     openGraph: {
       type: "website",
-      locale: "en_US",
-      url: absoluteUrl("/"),
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: NON_DEFAULT_LOCALES.filter((code) => code !== locale).map(
+        (code) => LOCALE_META[code].ogLocale,
+      ),
+      url: absoluteUrl(localizePath("/", locale)),
       siteName: SITE_NAME,
-      title: HOME_CONFIG.ogTitle,
-      description: DESCRIPTION,
+      title: home.ogTitle,
+      description: dict.description,
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME} — open-source compliance controls for sovereign Bitcoin`,
+          alt: `${SITE_NAME} — ${dict.siteTagline}`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: HOME_CONFIG.ogTitle,
-      description: DESCRIPTION,
+      title: home.ogTitle,
+      description: dict.description,
       images: [ogImageUrl],
     },
     robots: {
@@ -222,10 +103,17 @@ export function buildRootMetadata(): Metadata {
   };
 }
 
-export function buildPageMetadata(key: RouteKey): Metadata {
-  const config = getRouteConfig(key);
-  const url = absoluteUrl(config.path);
-  const ogImageUrl = absoluteUrl("/opengraph-image");
+export function buildPageMetadata(
+  key: RouteKey,
+  locale: Locale = "en",
+): Metadata {
+  const dict = getDictionary(locale);
+  const config = dict.routes[key];
+  const url = absoluteUrl(localizePath(config.path, locale));
+  const ogImageUrl =
+    locale === "en"
+      ? absoluteUrl("/opengraph-image")
+      : absoluteUrl(`/${locale}/opengraph-image`);
 
   return {
     title:
@@ -238,13 +126,17 @@ export function buildPageMetadata(key: RouteKey): Metadata {
     keywords: [...config.keywords],
     alternates: {
       canonical: url,
-      languages: {
-        "en-US": url,
-      },
+      languages: buildHreflangAlternates(
+        config.path === "/" ? "/" : (config.path as "/industries" | "/project" | "/breakdown" | "/contact"),
+        absoluteUrl,
+      ),
     },
     openGraph: {
       type: key === "breakdown" ? "article" : "website",
-      locale: "en_US",
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: NON_DEFAULT_LOCALES.filter((code) => code !== locale).map(
+        (code) => LOCALE_META[code].ogLocale,
+      ),
       url,
       siteName: SITE_NAME,
       title: config.ogTitle,

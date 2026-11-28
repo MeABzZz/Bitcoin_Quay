@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/en",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/en/:path*",
+        destination: "/:path*",
+        permanent: true,
+      },
+      {
         source: "/product",
         destination: "/breakdown",
         permanent: true,
@@ -18,6 +28,29 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const localizedLlmsLinkHeaders = [
+      "es",
+      "pt",
+      "fr",
+      "de",
+      "it",
+      "nl",
+      "fi",
+      "sv",
+      "ga",
+      "cs",
+      "pl",
+      "ru",
+    ].map((lang) => ({
+      source: `/${lang}/:path*`,
+      headers: [
+        {
+          key: "Link",
+          value: `<https://www.bitcoinquay.com/${lang}/llms.txt>; rel="describedby"; type="text/plain"`,
+        },
+      ],
+    }));
+
     return [
       {
         source: "/:path*",
@@ -42,6 +75,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      ...localizedLlmsLinkHeaders,
     ];
   },
 };

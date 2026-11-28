@@ -7,11 +7,12 @@ type BreadcrumbItem = {
 
 type BreadcrumbsProps = {
   items: readonly BreadcrumbItem[];
+  ariaLabel: string;
 };
 
-export function Breadcrumbs({ items }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, ariaLabel }: BreadcrumbsProps) {
   return (
-    <nav className="breadcrumbs" aria-label="Breadcrumb">
+    <nav className="breadcrumbs" aria-label={ariaLabel}>
       <ol>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

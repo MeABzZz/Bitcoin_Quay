@@ -1,24 +1,21 @@
 import {
-  BREAKDOWN_FAQS,
-  GLOSSARY_TERMS,
-  INDUSTRIES,
-  INDUSTRIES_FAQS,
-  PROJECT_FAQS,
-  type FaqItem,
-} from "@/lib/content";
-import {
   CONTACT_EMAIL,
-  DESCRIPTION,
   MIT_LICENSE_URL,
   SITE_DATE_MODIFIED,
   SITE_DATE_PUBLISHED,
   SITE_NAME,
-  SITE_TAGLINE,
   SITE_URL,
   UPSTREAM_REPO_URL,
   absoluteUrl,
 } from "@/lib/copy";
-import { getRouteConfig } from "@/lib/seo";
+import { getDictionary } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/locales";
+import {
+  AVAILABLE_LANGUAGE_TAGS,
+  LOCALE_META,
+} from "@/lib/i18n/locales";
+import { localizePath } from "@/lib/i18n/paths";
+import type { FaqItem } from "@/lib/i18n/types";
 
 type JsonLdNode = Record<string, unknown>;
 
@@ -26,7 +23,8 @@ const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const SOFTWARE_ID = `${SITE_URL}/#software`;
 
-export function organizationNode(): JsonLdNode {
+function organizationNode(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
   return {
     "@type": "Organization",
     "@id": ORG_ID,
@@ -38,7 +36,7 @@ export function organizationNode(): JsonLdNode {
       width: 180,
       height: 180,
     },
-    description: DESCRIPTION,
+    description: dict.description,
     email: CONTACT_EMAIL,
     areaServed: {
       "@type": "Country",
@@ -47,67 +45,57 @@ export function organizationNode(): JsonLdNode {
     contactPoint: [
       {
         "@type": "ContactPoint",
-        contactType: "institutional updates",
+        contactType: dict.jsonLd.contactInstitutional,
         email: CONTACT_EMAIL,
-        url: absoluteUrl("/contact"),
+        url: absoluteUrl(localizePath("/contact", locale)),
         areaServed: "US",
-        availableLanguage: ["English"],
+        availableLanguage: AVAILABLE_LANGUAGE_TAGS,
       },
       {
         "@type": "ContactPoint",
-        contactType: "security",
+        contactType: dict.jsonLd.contactSecurity,
         email: CONTACT_EMAIL,
-        url: absoluteUrl("/project#security"),
-        availableLanguage: ["English"],
+        url: absoluteUrl(`${localizePath("/project", locale)}#security`),
+        availableLanguage: AVAILABLE_LANGUAGE_TAGS,
       },
     ],
-    knowsAbout: [
-      "Sovereign Bitcoin full node operations",
-      "Bitcoin Commons BLVM fork",
-      "Credit union and CDFI Bitcoin compliance controls",
-      "Dual-control maker/checker governance",
-      "Append-only compliance evidence logs",
-      "Integration allowlists",
-      "NCUA and FFIEC exam evidence design",
-      "SOC 1 and SOC 2 control crosswalks",
-      "HIPAA, FERPA, NERC CIP, FedRAMP, and CMMC control mapping",
-    ],
+    knowsAbout: [...dict.jsonLd.organizationKnowsAbout],
   };
 }
 
-export function websiteNode(): JsonLdNode {
+function websiteNode(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
   return {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     url: SITE_URL,
     name: SITE_NAME,
-    description: SITE_TAGLINE,
+    description: dict.siteTagline,
     publisher: { "@id": ORG_ID },
-    inLanguage: "en-US",
+    inLanguage: LOCALE_META[locale].htmlLang,
   };
 }
 
-export function softwareSourceCodeNode(): JsonLdNode {
+function softwareSourceCodeNode(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
   return {
     "@type": "SoftwareSourceCode",
     "@id": SOFTWARE_ID,
-    name: "Bitcoin Quay",
-    description:
-      "Open-source MIT compliance fork of BTCDecoded/blvm providing a separate Rust compliance kernel for dual control, append-only evidence logs, integration allowlists, examiner read-only exports, and hard safety refusals (no key custody, freeform wallet sends, PAN storage, or ACH file generation).",
+    name: SITE_NAME,
+    description: dict.jsonLd.softwareDescription,
     programmingLanguage: "Rust",
     runtimePlatform: "Linux, macOS, Windows (separate process alongside BLVM)",
     license: MIT_LICENSE_URL,
     isBasedOn: UPSTREAM_REPO_URL,
     isAccessibleForFree: true,
-    url: absoluteUrl("/project"),
+    url: absoluteUrl(localizePath("/project", locale)),
     author: { "@id": ORG_ID },
     maintainer: { "@id": ORG_ID },
-    keywords:
-      "Bitcoin, BLVM, Bitcoin Commons, compliance controls, dual control, maker checker, append-only evidence, credit union, CDFI, Rust",
+    keywords: dict.jsonLd.softwareKeywords,
   };
 }
 
-export function breadcrumbNode(
+function breadcrumbNode(
   crumbs: readonly { name: string; path: string }[],
   id: string,
 ): JsonLdNode {
@@ -123,19 +111,20 @@ export function breadcrumbNode(
   };
 }
 
-function industryItemListNode(id: string): JsonLdNode {
+function industryItemListNode(locale: Locale, id: string): JsonLdNode {
+  const dict = getDictionary(locale);
   return {
     "@type": "ItemList",
     "@id": id,
-    name: "Bitcoin Quay target regulated industries in rollout order",
-    numberOfItems: INDUSTRIES.length,
+    name: dict.jsonLd.industryListName,
+    numberOfItems: dict.industries.length,
     itemListOrder: "https://schema.org/ItemListOrderAscending",
-    itemListElement: INDUSTRIES.map((sector) => ({
+    itemListElement: dict.industries.map((sector) => ({
       "@type": "ListItem",
       position: sector.rank,
       name: sector.name,
       description: sector.whyBehindTheWall,
-      url: absoluteUrl(`/industries#${sector.slug}`),
+      url: absoluteUrl(`${localizePath("/industries", locale)}#${sector.slug}`),
     })),
   };
 }
@@ -155,33 +144,52 @@ function faqPageNode(id: string, faqs: readonly FaqItem[]): JsonLdNode {
   };
 }
 
-function glossaryNode(): JsonLdNode {
-  const url = absoluteUrl("/breakdown#glossary");
+function quayDefinedTermNode(locale: Locale, pageUrl: string): JsonLdNode {
+  const dict = getDictionary(locale);
+  return {
+    "@type": "DefinedTerm",
+    "@id": `${pageUrl}#quay-term`,
+    name: "Quay",
+    termCode: "/kiː/",
+    inLanguage: LOCALE_META[locale].htmlLang,
+    description: `${dict.lexicon.senseMaritime} ${dict.lexicon.senseInstitutional}`,
+    url: pageUrl,
+  };
+}
+
+function glossaryNode(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const url = absoluteUrl(`${localizePath("/breakdown", locale)}#glossary`);
   return {
     "@type": "DefinedTermSet",
     "@id": `${url}-set`,
-    name: "Bitcoin Quay Plain-English Compliance Glossary",
+    name: dict.breakdownPage.glossarySetName,
     url,
     inDefinedTermSet: url,
-    hasDefinedTerm: GLOSSARY_TERMS.map((item) => ({
+    hasDefinedTerm: dict.glossaryTerms.map((item) => ({
       "@type": "DefinedTerm",
-      "@id": absoluteUrl(`/breakdown#term-${item.slug}`),
+      "@id": absoluteUrl(
+        `${localizePath("/breakdown", locale)}#term-${item.slug}`,
+      ),
       name: item.term,
       description: item.definition,
-      url: absoluteUrl(`/breakdown#term-${item.slug}`),
+      url: absoluteUrl(
+        `${localizePath("/breakdown", locale)}#term-${item.slug}`,
+      ),
     })),
   };
 }
 
-export function homeJsonLd(): JsonLdNode {
-  const config = getRouteConfig("home");
-  const url = absoluteUrl(config.path);
+export function homeJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.home;
+  const url = absoluteUrl(localizePath("/", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
-      websiteNode(),
-      softwareSourceCodeNode(),
+      organizationNode(locale),
+      websiteNode(locale),
+      softwareSourceCodeNode(locale),
       {
         "@type": "WebPage",
         "@id": `${url}#webpage`,
@@ -193,21 +201,23 @@ export function homeJsonLd(): JsonLdNode {
         publisher: { "@id": ORG_ID },
         datePublished: SITE_DATE_PUBLISHED,
         dateModified: SITE_DATE_MODIFIED,
-        inLanguage: "en-US",
+        inLanguage: LOCALE_META[locale].htmlLang,
       },
-      industryItemListNode(`${url}#target-sectors`),
+      industryItemListNode(locale, `${url}#target-sectors`),
+      quayDefinedTermNode(locale, url),
     ],
   };
 }
 
-export function industriesJsonLd(): JsonLdNode {
-  const config = getRouteConfig("industries");
-  const url = absoluteUrl(config.path);
+export function industriesJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.industries;
+  const url = absoluteUrl(localizePath("/industries", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
-      websiteNode(),
+      organizationNode(locale),
+      websiteNode(locale),
       {
         "@type": "CollectionPage",
         "@id": `${url}#webpage`,
@@ -218,30 +228,37 @@ export function industriesJsonLd(): JsonLdNode {
         about: { "@id": SOFTWARE_ID },
         datePublished: SITE_DATE_PUBLISHED,
         dateModified: SITE_DATE_MODIFIED,
-        inLanguage: "en-US",
+        inLanguage: LOCALE_META[locale].htmlLang,
       },
       breadcrumbNode(
         [
-          { name: "Home", path: "/" },
-          { name: "Industries & Certifications", path: "/industries" },
+          {
+            name: dict.breadcrumbs.home,
+            path: localizePath("/", locale),
+          },
+          {
+            name: dict.industriesPage.breadcrumbCurrent,
+            path: localizePath("/industries", locale),
+          },
         ],
         `${url}#breadcrumb`,
       ),
-      industryItemListNode(`${url}#sector-list`),
-      faqPageNode(`${url}#faq`, INDUSTRIES_FAQS),
+      industryItemListNode(locale, `${url}#sector-list`),
+      faqPageNode(`${url}#faq`, dict.faqs.industries),
     ],
   };
 }
 
-export function projectJsonLd(): JsonLdNode {
-  const config = getRouteConfig("project");
-  const url = absoluteUrl(config.path);
+export function projectJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.project;
+  const url = absoluteUrl(localizePath("/project", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
-      websiteNode(),
-      softwareSourceCodeNode(),
+      organizationNode(locale),
+      websiteNode(locale),
+      softwareSourceCodeNode(locale),
       {
         "@type": "AboutPage",
         "@id": `${url}#webpage`,
@@ -252,34 +269,41 @@ export function projectJsonLd(): JsonLdNode {
         about: { "@id": SOFTWARE_ID },
         datePublished: SITE_DATE_PUBLISHED,
         dateModified: SITE_DATE_MODIFIED,
-        inLanguage: "en-US",
+        inLanguage: LOCALE_META[locale].htmlLang,
       },
       breadcrumbNode(
         [
-          { name: "Home", path: "/" },
-          { name: "The Project", path: "/project" },
+          {
+            name: dict.breadcrumbs.home,
+            path: localizePath("/", locale),
+          },
+          {
+            name: dict.projectPage.breadcrumbCurrent,
+            path: localizePath("/project", locale),
+          },
         ],
         `${url}#breadcrumb`,
       ),
-      faqPageNode(`${url}#faq`, PROJECT_FAQS),
+      faqPageNode(`${url}#faq`, dict.faqs.project),
     ],
   };
 }
 
-export function breakdownJsonLd(): JsonLdNode {
-  const config = getRouteConfig("breakdown");
-  const url = absoluteUrl(config.path);
+export function breakdownJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.breakdown;
+  const url = absoluteUrl(localizePath("/breakdown", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
-      websiteNode(),
-      softwareSourceCodeNode(),
+      organizationNode(locale),
+      websiteNode(locale),
+      softwareSourceCodeNode(locale),
       {
         "@type": "TechArticle",
         "@id": `${url}#article`,
         url,
-        headline: "How Bitcoin Quay splits the node, the rules, and the apps",
+        headline: dict.breakdownPage.techArticleHeadline,
         description: config.description,
         author: { "@id": ORG_ID },
         publisher: { "@id": ORG_ID },
@@ -287,30 +311,37 @@ export function breakdownJsonLd(): JsonLdNode {
         about: { "@id": SOFTWARE_ID },
         datePublished: SITE_DATE_PUBLISHED,
         dateModified: SITE_DATE_MODIFIED,
-        inLanguage: "en-US",
-        proficiencyLevel: "Beginner to Institutional Architect",
+        inLanguage: LOCALE_META[locale].htmlLang,
+        proficiencyLevel: dict.breakdownPage.techArticleProficiency,
       },
       breadcrumbNode(
         [
-          { name: "Home", path: "/" },
-          { name: "Full Breakdown", path: "/breakdown" },
+          {
+            name: dict.breadcrumbs.home,
+            path: localizePath("/", locale),
+          },
+          {
+            name: dict.breakdownPage.breadcrumbCurrent,
+            path: localizePath("/breakdown", locale),
+          },
         ],
         `${url}#breadcrumb`,
       ),
-      glossaryNode(),
-      faqPageNode(`${url}#faq`, BREAKDOWN_FAQS),
+      glossaryNode(locale),
+      faqPageNode(`${url}#faq`, dict.faqs.breakdown),
     ],
   };
 }
 
-export function contactJsonLd(): JsonLdNode {
-  const config = getRouteConfig("contact");
-  const url = absoluteUrl(config.path);
+export function contactJsonLd(locale: Locale): JsonLdNode {
+  const dict = getDictionary(locale);
+  const config = dict.routes.contact;
+  const url = absoluteUrl(localizePath("/contact", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
-      websiteNode(),
+      organizationNode(locale),
+      websiteNode(locale),
       {
         "@type": "ContactPage",
         "@id": `${url}#webpage`,
@@ -321,12 +352,18 @@ export function contactJsonLd(): JsonLdNode {
         about: { "@id": ORG_ID },
         datePublished: SITE_DATE_PUBLISHED,
         dateModified: SITE_DATE_MODIFIED,
-        inLanguage: "en-US",
+        inLanguage: LOCALE_META[locale].htmlLang,
       },
       breadcrumbNode(
         [
-          { name: "Home", path: "/" },
-          { name: "Contact", path: "/contact" },
+          {
+            name: dict.breadcrumbs.home,
+            path: localizePath("/", locale),
+          },
+          {
+            name: dict.contactPage.breadcrumbCurrent,
+            path: localizePath("/contact", locale),
+          },
         ],
         `${url}#breadcrumb`,
       ),

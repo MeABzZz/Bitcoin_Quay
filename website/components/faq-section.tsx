@@ -1,21 +1,23 @@
-import type { FaqItem } from "@/lib/content";
+import type { FaqItem } from "@/lib/i18n/types";
 
 type FaqSectionProps = {
   id?: string;
-  heading?: string;
-  intro?: string;
+  kicker: string;
+  heading: string;
+  intro: string;
   items: readonly FaqItem[];
 };
 
 export function FaqSection({
   id = "faq",
-  heading = "Common questions",
-  intro = "Direct answers in plain English, aligned with our control-design documentation.",
+  kicker,
+  heading,
+  intro,
   items,
 }: FaqSectionProps) {
   return (
     <section id={id} className="page-section" aria-labelledby={`${id}-heading`}>
-      <p className="kicker">Questions &amp; Answers</p>
+      <p className="kicker">{kicker}</p>
       <h2 id={`${id}-heading`}>{heading}</h2>
       <p className="section-intro">{intro}</p>
       <dl className="faq-list">

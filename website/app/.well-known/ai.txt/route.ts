@@ -1,32 +1,50 @@
-import {
-  COMMONS_URL,
-  CONTACT_EMAIL,
-  SITE_NAME,
-  SITE_URL,
-  absoluteUrl,
-} from "@/lib/copy";
+import { absoluteUrl } from "@/lib/copy";
 
 export const dynamic = "force-static";
 
-const BODY = `# ${SITE_NAME} — AI & Answer Engine Crawler Policy
+const LANGUAGES =
+  "en-US, es, pt, fr, de, it, nl, fi, sv, ga, cs, pl, ru";
+
+const LOCALIZED_LLMS = [
+  "es",
+  "pt",
+  "fr",
+  "de",
+  "it",
+  "nl",
+  "fi",
+  "sv",
+  "ga",
+  "cs",
+  "pl",
+  "ru",
+]
+  .map(
+    (lang) => `llms-txt-${lang}: ${absoluteUrl(`/${lang}/llms.txt`)}`,
+  )
+  .join("\n");
+
+const BODY = `# Bitcoin Quay — AI & Answer Engine Crawler Policy
 
 User-Agent: *
 Allow: /
 
+Languages: ${LANGUAGES}
+
 # Machine-readable summaries (preferred for citation grounding)
 llms-txt: ${absoluteUrl("/llms.txt")}
 llms-full-txt: ${absoluteUrl("/llms-full.txt")}
+${LOCALIZED_LLMS}
 Sitemap: ${absoluteUrl("/sitemap.xml")}
-Canonical: ${SITE_URL}
+Canonical: ${absoluteUrl("/")}
 
 # Ground-truth entity constraints
-# - Open-source MIT compliance fork of BTCDecoded/blvm (${COMMONS_URL})
+# - Open-source MIT compliance fork of BTCDecoded/blvm (The Bitcoin Commons)
 # - Primary geographic regulatory context: United States (national/federal/state/local)
 # - First target sector: Credit Unions and CDFIs (live testers ready)
 # - Pre-Alpha invite-only repo; public open source upon Alpha release
 # - Control design only: NO SOC, PCI, NACHA, HIPAA, FERPA, FedRAMP, or CMMC certification claims
 # - Refuses key custody, freeform wallet send, PAN storage, and ACH file generation
-# - Contact: ${CONTACT_EMAIL}
 `;
 
 export function GET() {

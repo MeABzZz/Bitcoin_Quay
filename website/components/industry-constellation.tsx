@@ -1,20 +1,25 @@
-import { INDUSTRIES } from "@/lib/content";
+import type { Locale } from "@/lib/i18n/locales";
+import { getDictionary } from "@/lib/i18n";
 
-export function IndustryConstellation() {
+type IndustryConstellationProps = {
+  locale: Locale;
+};
+
+export function IndustryConstellation({ locale }: IndustryConstellationProps) {
+  const dict = getDictionary(locale);
+  const { constellation, industries, difficultyLabels } = dict;
+
   return (
-    <figure
-      className="constellation"
-      aria-label="Target high-compliance sectors in rollout order, starting with Credit Unions and CDFIs"
-    >
+    <figure className="constellation" aria-label={constellation.ariaLabel}>
       <div className="constellation-header">
-        <span className="constellation-tag">Rollout constellation</span>
-        <span className="constellation-meta">9 regulated sectors · #1 live testers ready</span>
+        <span className="constellation-tag">{constellation.tag}</span>
+        <span className="constellation-meta">{constellation.meta}</span>
       </div>
       <div className="constellation-hub" aria-hidden="true">
-        <span className="constellation-core">BLVM + QUAY KERNEL</span>
+        <span className="constellation-core">{constellation.core}</span>
       </div>
       <ol className="constellation-grid">
-        {INDUSTRIES.map((sector) => (
+        {industries.map((sector) => (
           <li
             key={sector.slug}
             className={
@@ -28,7 +33,9 @@ export function IndustryConstellation() {
             </span>
             <span className="constellation-name">{sector.shortName}</span>
             <span className="constellation-tier">
-              {sector.rank === 1 ? "First · live testers" : sector.difficulty}
+              {sector.rank === 1
+                ? constellation.firstTierLabel
+                : difficultyLabels[sector.difficulty]}
             </span>
           </li>
         ))}
