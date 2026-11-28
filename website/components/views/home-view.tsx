@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { IndustryConstellation } from "@/components/industry-constellation";
 import { JsonLd } from "@/components/json-ld";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { MailtoCta } from "@/components/mailto-cta";
 import { QuayLexiconStrip } from "@/components/quay-lexicon-strip";
 import { buildLocalizedMailtos, COMMONS_URL } from "@/lib/copy";
@@ -17,7 +16,7 @@ type HomeViewProps = {
 
 export function HomeView({ locale }: HomeViewProps) {
   const dict = getDictionary(locale);
-  const { home, switcher, industries, nonCertificationNotice } = dict;
+  const { home, industries, nonCertificationNotice } = dict;
   const mailtos = buildLocalizedMailtos(dict, locale);
 
   return (
@@ -26,14 +25,6 @@ export function HomeView({ locale }: HomeViewProps) {
 
       <section className="section hero">
         <div className="container hero-layout">
-          <LanguageSwitcher
-            variant="hero"
-            heroLabel={switcher.heroLabel}
-            heroAriaLabel={switcher.heroAriaLabel}
-            headerAriaLabel={switcher.headerAriaLabel}
-            headerMenuId={switcher.headerMenuId}
-            footerAriaLabel={switcher.footerAriaLabel}
-          />
           <div className="hero-copy">
             <p className="kicker">{home.hero.kicker}</p>
             <h1>{home.hero.title}</h1>
