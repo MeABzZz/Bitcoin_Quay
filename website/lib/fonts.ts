@@ -21,9 +21,10 @@ const displayCyrillic = IBM_Plex_Mono({
 
 const sansCyrillic = IBM_Plex_Sans({
   subsets: ["cyrillic"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "700"],
   variable: "--font-sans-cyrillic",
   preload: false,
+  adjustFontFallback: false,
 });
 
 export const FONT_CLASS_NAMES = `${displayLatin.variable} ${sansLatin.variable} ${displayCyrillic.variable} ${sansCyrillic.variable}`;
