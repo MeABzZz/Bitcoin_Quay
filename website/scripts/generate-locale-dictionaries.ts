@@ -27,6 +27,7 @@ const ROUTE_KEYS = new Set<RouteKey>([
   "home",
   "industries",
   "project",
+  "ecosystem",
   "breakdown",
   "contact",
 ]);

@@ -10,7 +10,7 @@ import {
 import { getDictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 import { LOCALE_META, NON_DEFAULT_LOCALES } from "@/lib/i18n/locales";
-import { buildHreflangAlternates, localizePath } from "@/lib/i18n/paths";
+import { buildHreflangAlternates, localizePath, type RoutePath } from "@/lib/i18n/paths";
 import type { RouteKey, RouteSeo } from "@/lib/i18n/types";
 
 export type { RouteKey };
@@ -27,6 +27,7 @@ export function getAllRoutes(locale: Locale): readonly RouteSeoConfig[] {
     routes.home,
     routes.industries,
     routes.project,
+    routes.ecosystem,
     routes.breakdown,
     routes.contact,
   ];
@@ -127,7 +128,7 @@ export function buildPageMetadata(
     alternates: {
       canonical: url,
       languages: buildHreflangAlternates(
-        config.path === "/" ? "/" : (config.path as "/industries" | "/project" | "/breakdown" | "/contact"),
+        config.path === "/" ? "/" : (config.path as RoutePath),
         absoluteUrl,
       ),
     },

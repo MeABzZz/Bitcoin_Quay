@@ -19,6 +19,7 @@ export const ptDictionary: SiteDictionary = {
       "home": "Lar",
       "industries": "Indústrias",
       "project": "Projeto",
+      "ecosystem": "Ecosystem",
       "breakdown": "Discriminação",
       "contact": "Contato"
     },
@@ -27,6 +28,7 @@ export const ptDictionary: SiteDictionary = {
     "footLinks": {
       "industries": "Indústrias",
       "project": "Projeto",
+      "ecosystem": "Ecosystem",
       "breakdown": "Discriminação",
       "contact": "Contato",
       "commons": "Os bens comuns do Bitcoin",
@@ -111,6 +113,23 @@ export const ptDictionary: SiteDictionary = {
         "contribuir para Bitcoin Quay"
       ],
       "sitemapPriority": 0.85,
+      "changeFrequency": "monthly"
+    },
+    "ecosystem": {
+      "key": "ecosystem",
+      "path": "/ecosystem",
+      "navLabel": "Ecosystem",
+      "title": "Ecosystem & integrations",
+      "ogTitle": "Open projects that work with Bitcoin Quay",
+      "description": "Curated directory of third-party repos and sites that interoperate with Quay. Discovery only — not the TOML integration allowlist.",
+      "keywords": [
+        "Bitcoin Quay ecosystem",
+        "BLVM compliance integrations",
+        "credit union Bitcoin sidecars",
+        "open-source Bitcoin coordination",
+        "Anti-Fraud Circle Bitcoin"
+      ],
+      "sitemapPriority": 0.75,
       "changeFrequency": "monthly"
     },
     "breakdown": {
@@ -287,6 +306,7 @@ export const ptDictionary: SiteDictionary = {
     ],
     "contributeInviteCta": "Solicite um convite Pré-Alfa",
     "contributeBreakdownCta": "Leia a análise técnica completa",
+    "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Relatórios de segurança",
     "securityBodyBeforeContact": "Relate vulnerabilidades no código de autoria do Quay (quay/ ou site/) de forma privada aos mantenedores do Bitcoin Quay por meio do relatório de vulnerabilidades privadas do GitHub ou de nosso",
     "securityBodyAfterContact": "Bugs de consenso, P2P ou de nó no BLVM upstream pertencem diretamente a",
@@ -368,6 +388,27 @@ export const ptDictionary: SiteDictionary = {
     "techArticleHeadline": "Como o Bitcoin Quay divide o nó, as regras e os aplicativos",
     "techArticleProficiency": "Iniciante a Arquiteto Institucional",
     "glossarySetName": "Glossário de conformidade em inglês simples do Bitcoin Quay"
+  },
+  "ecosystemPage": {
+    "kicker": "Ecosystem",
+    "title": "Projects that moor beside Quay.",
+    "lede": "A small, curated catalog of separate open-source tools and sites — each with its own repo, license, and release cadence. These listings help builders discover fit; they are not endorsements, warranties, or exam evidence.",
+    "catalogHeading": "Directory",
+    "catalogIntro": "Want your repo listed? Open a pull request on the Bitcoin Quay website with a row in lib/ecosystem-listings.ts — include GitHub URL, license, status, and a one-line Quay fit statement.",
+    "allowlistNote": "Separate from quay/profiles integration allowlists: a listing here does not authorize a connector in your node profile.",
+    "linkGitHub": "GitHub",
+    "linkWebsite": "Website",
+    "linkDocs": "Docs",
+    "labelLicense": "License",
+    "labelQuayFit": "How it fits Quay",
+    "statusLabels": {
+      "pre-alpha": "Pre-Alpha",
+      "alpha": "Alpha",
+      "evaluation": "Evaluation",
+      "production": "Production"
+    },
+    "breadcrumbCurrent": "Ecosystem",
+    "emptyState": "No public listings yet — check back after Alpha."
   },
   "contactPage": {
     "kicker": "Contato",

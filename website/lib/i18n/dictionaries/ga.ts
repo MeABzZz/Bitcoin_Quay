@@ -19,6 +19,7 @@ export const gaDictionary: SiteDictionary = {
       "home": "Baile",
       "industries": "Tionscail",
       "project": "Tionscadal",
+      "ecosystem": "Ecosystem",
       "breakdown": "Briseadh síos",
       "contact": "Teagmháil"
     },
@@ -27,6 +28,7 @@ export const gaDictionary: SiteDictionary = {
     "footLinks": {
       "industries": "Tionscail",
       "project": "Tionscadal",
+      "ecosystem": "Ecosystem",
       "breakdown": "Briseadh síos",
       "contact": "Teagmháil",
       "commons": "The Bitcoin Commons",
@@ -111,6 +113,23 @@ export const gaDictionary: SiteDictionary = {
         "cur le Bitcoin Cé"
       ],
       "sitemapPriority": 0.85,
+      "changeFrequency": "monthly"
+    },
+    "ecosystem": {
+      "key": "ecosystem",
+      "path": "/ecosystem",
+      "navLabel": "Ecosystem",
+      "title": "Ecosystem & integrations",
+      "ogTitle": "Open projects that work with Bitcoin Quay",
+      "description": "Curated directory of third-party repos and sites that interoperate with Quay. Discovery only — not the TOML integration allowlist.",
+      "keywords": [
+        "Bitcoin Quay ecosystem",
+        "BLVM compliance integrations",
+        "credit union Bitcoin sidecars",
+        "open-source Bitcoin coordination",
+        "Anti-Fraud Circle Bitcoin"
+      ],
+      "sitemapPriority": 0.75,
       "changeFrequency": "monthly"
     },
     "breakdown": {
@@ -287,6 +306,7 @@ export const gaDictionary: SiteDictionary = {
     ],
     "contributeInviteCta": "Iarr cuireadh Réamh-Alfa",
     "contributeBreakdownCta": "Léigh an miondealú teicniúil iomlán",
+    "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Tuairisciú slándála",
     "securityBodyBeforeContact": "Déan leochaileachtaí i gcód Quay-údar (cé/ nó suíomh Gréasáin/) a thuairisciú go príobháideach do lucht cothabhála Ché Bitcoin trí thuairisciú leochaileachta príobháideach GitHub nó ár",
     "securityBodyAfterContact": "Baineann comhdhearcadh, P2P, nó fabhtanna nód i BLVM in aghaidh an tsrutha go díreach leis",
@@ -368,6 +388,27 @@ export const gaDictionary: SiteDictionary = {
     "techArticleHeadline": "Conas a scoilteann Bitcoin Quay an nód, na rialacha, agus na apps",
     "techArticleProficiency": "Bunrang ar Ailtire Institiúideach",
     "glossarySetName": "Gluais Comhlíonta Bitcoin Quay Plain-English"
+  },
+  "ecosystemPage": {
+    "kicker": "Ecosystem",
+    "title": "Projects that moor beside Quay.",
+    "lede": "A small, curated catalog of separate open-source tools and sites — each with its own repo, license, and release cadence. These listings help builders discover fit; they are not endorsements, warranties, or exam evidence.",
+    "catalogHeading": "Directory",
+    "catalogIntro": "Want your repo listed? Open a pull request on the Bitcoin Quay website with a row in lib/ecosystem-listings.ts — include GitHub URL, license, status, and a one-line Quay fit statement.",
+    "allowlistNote": "Separate from quay/profiles integration allowlists: a listing here does not authorize a connector in your node profile.",
+    "linkGitHub": "GitHub",
+    "linkWebsite": "Website",
+    "linkDocs": "Docs",
+    "labelLicense": "License",
+    "labelQuayFit": "How it fits Quay",
+    "statusLabels": {
+      "pre-alpha": "Pre-Alpha",
+      "alpha": "Alpha",
+      "evaluation": "Evaluation",
+      "production": "Production"
+    },
+    "breadcrumbCurrent": "Ecosystem",
+    "emptyState": "No public listings yet — check back after Alpha."
   },
   "contactPage": {
     "kicker": "Teagmháil",

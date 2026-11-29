@@ -6,8 +6,15 @@ export type RouteKey =
   | "home"
   | "industries"
   | "project"
+  | "ecosystem"
   | "breakdown"
   | "contact";
+
+export type EcosystemListingStatus =
+  | "pre-alpha"
+  | "alpha"
+  | "evaluation"
+  | "production";
 
 export type FaqItem = {
   question: string;
@@ -65,6 +72,7 @@ export type SiteDictionary = {
       home: string;
       industries: string;
       project: string;
+      ecosystem: string;
       breakdown: string;
       contact: string;
     };
@@ -73,6 +81,7 @@ export type SiteDictionary = {
     footLinks: {
       industries: string;
       project: string;
+      ecosystem: string;
       breakdown: string;
       contact: string;
       commons: string;
@@ -198,6 +207,7 @@ export type SiteDictionary = {
     contributeAreas: readonly string[];
     contributeInviteCta: string;
     contributeBreakdownCta: string;
+    contributeEcosystemCta: string;
     securityHeading: string;
     securityBodyBeforeContact: string;
     securityBodyAfterContact: string;
@@ -205,6 +215,22 @@ export type SiteDictionary = {
     faqHeading: string;
     faqIntro: string;
     breadcrumbCurrent: string;
+  };
+  ecosystemPage: {
+    kicker: string;
+    title: string;
+    lede: string;
+    catalogHeading: string;
+    catalogIntro: string;
+    allowlistNote: string;
+    linkGitHub: string;
+    linkWebsite: string;
+    linkDocs: string;
+    labelLicense: string;
+    labelQuayFit: string;
+    statusLabels: Record<EcosystemListingStatus, string>;
+    breadcrumbCurrent: string;
+    emptyState: string;
   };
   breakdownPage: {
     kicker: string;

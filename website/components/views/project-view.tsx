@@ -124,6 +124,12 @@ export function ProjectView({ locale }: ProjectViewProps) {
           >
             {projectPage.contributeBreakdownCta}
           </Link>
+          <Link
+            className="action action-secondary"
+            href={localizePath("/ecosystem", locale)}
+          >
+            {projectPage.contributeEcosystemCta}
+          </Link>
         </div>
       </section>
 

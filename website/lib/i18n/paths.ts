@@ -1,12 +1,19 @@
 import type { Locale } from "@/lib/i18n/locales";
 import { isLocale, NON_DEFAULT_LOCALES } from "@/lib/i18n/locales";
 
-export type RoutePath = "/" | "/industries" | "/project" | "/breakdown" | "/contact";
+export type RoutePath =
+  | "/"
+  | "/industries"
+  | "/project"
+  | "/ecosystem"
+  | "/breakdown"
+  | "/contact";
 
 export const ROUTE_PATHS: readonly RoutePath[] = [
   "/",
   "/industries",
   "/project",
+  "/ecosystem",
   "/breakdown",
   "/contact",
 ] as const;
@@ -35,6 +42,7 @@ export function stripLocalePrefix(pathname: string): RoutePath {
     case "/":
     case "/industries":
     case "/project":
+    case "/ecosystem":
     case "/breakdown":
     case "/contact":
       return normalized;

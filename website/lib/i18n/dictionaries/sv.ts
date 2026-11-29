@@ -19,6 +19,7 @@ export const svDictionary: SiteDictionary = {
       "home": "Hem",
       "industries": "industrier",
       "project": "Projekt",
+      "ecosystem": "Ecosystem",
       "breakdown": "Fördelning",
       "contact": "Kontakta"
     },
@@ -27,6 +28,7 @@ export const svDictionary: SiteDictionary = {
     "footLinks": {
       "industries": "industrier",
       "project": "Projekt",
+      "ecosystem": "Ecosystem",
       "breakdown": "Fördelning",
       "contact": "Kontakta",
       "commons": "Bitcoin Commons",
@@ -111,6 +113,23 @@ export const svDictionary: SiteDictionary = {
         "bidra till Bitcoin Quay"
       ],
       "sitemapPriority": 0.85,
+      "changeFrequency": "monthly"
+    },
+    "ecosystem": {
+      "key": "ecosystem",
+      "path": "/ecosystem",
+      "navLabel": "Ecosystem",
+      "title": "Ecosystem & integrations",
+      "ogTitle": "Open projects that work with Bitcoin Quay",
+      "description": "Curated directory of third-party repos and sites that interoperate with Quay. Discovery only — not the TOML integration allowlist.",
+      "keywords": [
+        "Bitcoin Quay ecosystem",
+        "BLVM compliance integrations",
+        "credit union Bitcoin sidecars",
+        "open-source Bitcoin coordination",
+        "Anti-Fraud Circle Bitcoin"
+      ],
+      "sitemapPriority": 0.75,
       "changeFrequency": "monthly"
     },
     "breakdown": {
@@ -287,6 +306,7 @@ export const svDictionary: SiteDictionary = {
     ],
     "contributeInviteCta": "Begär en Pre-Alpha-inbjudan",
     "contributeBreakdownCta": "Läs hela den tekniska uppdelningen",
+    "contributeEcosystemCta": "Browse ecosystem listings",
     "securityHeading": "Säkerhetsrapportering",
     "securityBodyBeforeContact": "Rapportera sårbarheter i Quay-författad kod (kaj/ eller webbplats/) privat till Bitcoin Quay-underhållarna via GitHubs privata sårbarhetsrapportering eller vår",
     "securityBodyAfterContact": "Consensus-, P2P- eller nodbuggar i uppströms BLVM hör direkt till",
@@ -368,6 +388,27 @@ export const svDictionary: SiteDictionary = {
     "techArticleHeadline": "Hur Bitcoin Quay delar upp noden, reglerna och apparna",
     "techArticleProficiency": "Nybörjare till institutionsarkitekt",
     "glossarySetName": "Bitcoin Quay Plain-English Compliance Ordlista"
+  },
+  "ecosystemPage": {
+    "kicker": "Ecosystem",
+    "title": "Projects that moor beside Quay.",
+    "lede": "A small, curated catalog of separate open-source tools and sites — each with its own repo, license, and release cadence. These listings help builders discover fit; they are not endorsements, warranties, or exam evidence.",
+    "catalogHeading": "Directory",
+    "catalogIntro": "Want your repo listed? Open a pull request on the Bitcoin Quay website with a row in lib/ecosystem-listings.ts — include GitHub URL, license, status, and a one-line Quay fit statement.",
+    "allowlistNote": "Separate from quay/profiles integration allowlists: a listing here does not authorize a connector in your node profile.",
+    "linkGitHub": "GitHub",
+    "linkWebsite": "Website",
+    "linkDocs": "Docs",
+    "labelLicense": "License",
+    "labelQuayFit": "How it fits Quay",
+    "statusLabels": {
+      "pre-alpha": "Pre-Alpha",
+      "alpha": "Alpha",
+      "evaluation": "Evaluation",
+      "production": "Production"
+    },
+    "breadcrumbCurrent": "Ecosystem",
+    "emptyState": "No public listings yet — check back after Alpha."
   },
   "contactPage": {
     "kicker": "Kontakta",
