@@ -27,11 +27,25 @@ export const ECOSYSTEM_LISTINGS: readonly EcosystemListing[] = [
     status: "pre-alpha",
     githubUrl: "https://github.com/gilrobertsiii/anti-fraud-circle",
     docsUrl:
-      "https://github.com/gilbertrobertsiii/anti-fraud-circle/blob/main/docs/TESTING.md",
+      "https://github.com/gilrobertsiii/anti-fraud-circle/blob/main/docs/TESTING.md",
     license: "MIT OR Apache-2.0",
     quayFit:
       "Runs beside the node (like blvm-payment). Future Quay connector profile; regtest/signet only today.",
     note:
       "Enable GitHub Pages on the repo if you want a dedicated docs URL on this card.",
+  },
+  {
+    id: "blvm-selective-sync",
+    name: "BLVM Selective Sync",
+    tagline:
+      "Commons module: registry-driven policy for IBD witness/OP_RETURN strip, P2P serve denylists, and on-demand GetData — payloads you flag are not kept on disk.",
+    status: "production",
+    githubUrl: "https://github.com/BTCDecoded/blvm-selective-sync",
+    websiteUrl: "https://btcdecoded.org",
+    docsUrl:
+      "https://github.com/BTCDecoded/blvm-selective-sync/blob/main/docs/DESIGN.md",
+    license: "MIT",
+    quayFit:
+      "Listed in BTCDecoded/blvm registry/modules.json; loads like blvm-payment. Useful beside Quay when boards want minimal archival without forking the node kernel.",
   },
 ] as const;
