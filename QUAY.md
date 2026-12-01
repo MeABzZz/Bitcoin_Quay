@@ -32,11 +32,17 @@ The crate records intents and decisions:
 - Evidence is append-only: actor, action, time, and vendor decision id.
 - Integrations must name a connector on the profile allowlist.
 - Mining enrollments use the same integration kind: connectors `mining-device`, `commons-pool`, `datum`, and `mining-vendor`, with network caps and coinbase sink pointers (`byo` | `vault` | `till` plus `script_pointer`). Quay does not run a pool or hold keys.
+- Treasury intents (vault rebalance, till sweep, keyset rotation, issuance halt and resume, threshold release) name a destination from the profile allowlist, never a raw address.
+- Only Compliance can decide a threshold release.
+- A Service actor can record what happened to an approved intent. It cannot create or decide intents.
+- Evidence is hash-chained. `quay verify` checks the chain, and `quay approvals` lists approved intents that have not run yet.
 - The crate refuses freeform send, custody, PAN storage, ACH file generation, and member-data payloads.
 
 ```bash
 cargo test --manifest-path quay/Cargo.toml
 cargo run --manifest-path quay/Cargo.toml -- export --ledger ledger.json
+cargo run --manifest-path quay/Cargo.toml -- verify --ledger ledger.json
+cargo run --manifest-path quay/Cargo.toml -- approvals --ledger ledger.json
 ```
 
 Profiles:
@@ -44,6 +50,27 @@ Profiles:
 - `quay/profiles/credit-union.toml` — exam evidence, masked member data, vendor decision ids, core connectors plus mining harbor connectors; credit-union `[mining]` sets mainnet device cap to 0 and one Bitaxe-class device per signet, testnet, and regtest.
 - `quay/MINING.md` — mining overlay lanes, caps, and coinbase sink pointers (control design, not a mining product).
 - `quay/profiles/soc-crosswalk.toml` — the same control set, plus criteria an auditor can test. `attestation = true` is rejected at load.
+- `quay/profiles/credit-union-mint.toml` — the lab profile for `mint/`: governed treasury intents, named destinations, units, thresholds, and alpha features.
+
+## The enclosed mint (`mint/`)
+
+`mint/` is a separate Cargo workspace for a credit union's enclosed ecash mint. It is lab software: regtest for development and CI, signet for a shared lab. Configuration and startup refuse mainnet.
+
+This is the only place in the repository where key custody is allowed. The mint signer, its Lightning and on-chain wallets, and the lab vault signers live here. `quay/` still refuses custody, and nothing anywhere in the repository does freeform send, PAN storage, or ACH file generation.
+
+- `mint/crates/mint-core` — keyless types: configuration, the mainnet guard, units, named destinations, the `Door` trait, and the alpha locks.
+- `mint/crates/quay-mintd` — the mint service. It embeds Cashu CDK and adds the enclosure, core-banking operation ids, the reserve-close sweeper, issuance halts, threshold holds, and keyset rotation gated by Quay intents.
+- `mint/crates/mint-vault` — the `Vault` trait, BitVault and generic descriptor adapters, and `vault-gate`, which lets a co-signer sign only spends that match an approved Quay intent.
+- `mint/crates/mint-auditor` — a read-only reconciler that compares notes outstanding with the till and the vault and writes an examiner export.
+- `mint/crates/mint-lab` — a simulated core bank, desk wallets, and end-to-end scenarios.
+
+Members never hold notes. The mint's notes are held by a few institutional desks. Member balances stay in the core banking system, and the mint sees only amounts and masked core operation ids.
+
+```bash
+cargo test --manifest-path mint/Cargo.toml
+```
+
+See [`mint/README.md`](mint/README.md).
 
 ## Promo site
 
