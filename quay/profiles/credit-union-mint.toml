@@ -22,6 +22,11 @@ connectors = [
     "bitvault-vault",
     "descriptor-vault",
 ]
+# `zeus-ln` is the first reserved bring-your-own Lightning wallet. Members
+# keep ZEUS (and later other Lightning wallets) on their own device. The
+# credit union member app shows only the core rail balance. Do not list
+# `zeus-ln` until a sidecar exists. See CONNECTORS.md.
+
 # Treasury moves name one of these. The mint config maps each name to an
 # address it controls; an intent can never carry a raw address or invoice.
 destinations = ["till-onchain", "vault-reserve"]
