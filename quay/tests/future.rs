@@ -1,6 +1,8 @@
 use quay::{
-    ActionKind, BYO_WALLETS, Decision, FUTURE_CONNECTORS, IntentRequest, Ledger, Profile,
-    QuayError, Role, ZEUS_LN, actor, is_byo_wallet_connector, is_future_connector,
+    ANTI_FRAUD_CIRCLE, ActionKind, BYO_WALLETS, Decision, EXPLORERS, FUTURE_CONNECTORS,
+    IntentRequest, Ledger, MEMPOOL_SPACE, MINT_EXPLORER, Profile, QuayError, Role, ZEUS_LN, actor,
+    is_byo_wallet_connector, is_explorer_connector, is_future_connector, is_intelligence_connector,
+    is_mint_explorer_connector,
 };
 
 fn profile_path(name: &str) -> String {
@@ -13,15 +15,31 @@ fn load(name: &str) -> Profile {
 
 #[test]
 fn shipped_profiles_do_not_list_future_connectors() {
-    // Catalog: ZEUS first; further Lightning wallets append here.
-    // Altcoin wallets are a later lane and are not on this list.
+    // Catalog: ZEUS first among wallets; mempool overlay is intelligence plus
+    // a separate mint-desk explorer. Altcoin wallets are a later lane.
     assert_eq!(BYO_WALLETS[0], ZEUS_LN);
     assert_eq!(BYO_WALLETS, &[ZEUS_LN]);
-    assert_eq!(FUTURE_CONNECTORS, BYO_WALLETS);
+    assert_eq!(EXPLORERS, &[MEMPOOL_SPACE, MINT_EXPLORER]);
+    assert_eq!(
+        FUTURE_CONNECTORS,
+        &[ZEUS_LN, MEMPOOL_SPACE, ANTI_FRAUD_CIRCLE, MINT_EXPLORER]
+    );
     assert!(is_byo_wallet_connector(ZEUS_LN));
+    assert!(is_explorer_connector(MEMPOOL_SPACE));
+    assert!(is_explorer_connector(MINT_EXPLORER));
+    assert!(is_intelligence_connector(MEMPOOL_SPACE));
+    assert!(is_intelligence_connector(ANTI_FRAUD_CIRCLE));
+    assert!(is_mint_explorer_connector(MINT_EXPLORER));
     assert!(is_future_connector(ZEUS_LN));
+    assert!(is_future_connector(MEMPOOL_SPACE));
+    assert!(is_future_connector(ANTI_FRAUD_CIRCLE));
+    assert!(is_future_connector(MINT_EXPLORER));
     assert!(!is_byo_wallet_connector("ldk-lightning"));
     assert!(!is_byo_wallet_connector("cdk-mint"));
+    assert!(!is_byo_wallet_connector(MEMPOOL_SPACE));
+    assert!(!is_explorer_connector(ZEUS_LN));
+    assert!(!is_explorer_connector("bdk-onchain"));
+    assert!(!is_mint_explorer_connector(MEMPOOL_SPACE));
 
     for name in ["credit-union", "credit-union-mint", "soc-crosswalk"] {
         let profile = load(name);
@@ -45,6 +63,22 @@ fn mint_profile_refuses_zeus_ln_until_allowlisted() {
         )
         .expect_err("future connector");
     assert!(matches!(err, QuayError::UnknownConnector(name) if name == ZEUS_LN));
+    assert!(ledger.intents().is_empty());
+}
+
+#[test]
+fn mint_profile_refuses_mempool_overlay_until_allowlisted() {
+    let mut ledger = Ledger::from_profile(load("credit-union-mint"));
+    for connector in [MEMPOOL_SPACE, ANTI_FRAUD_CIRCLE, MINT_EXPLORER] {
+        let err = ledger
+            .create_intent(
+                &actor("maker-1", Role::Maker),
+                IntentRequest::integration(connector, "vd-mempool-1"),
+                "2026-12-07T12:00:00Z",
+            )
+            .expect_err("future connector");
+        assert!(matches!(err, QuayError::UnknownConnector(name) if name == connector));
+    }
     assert!(ledger.intents().is_empty());
 }
 
